@@ -111,6 +111,14 @@
     {
       "source": "/en/login",
       "destination": "/index.html"
+    },
+    {
+      "source": "/ar/canvas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/canvas",
+      "destination": "/index.html"
     }
   ]
 }

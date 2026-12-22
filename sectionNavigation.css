@@ -1,0 +1,10 @@
+.section-navigation-settings{margin:20px 0;display:grid;gap:12px}
+.section-navigation-settings h3,.section-navigation-settings p{margin:0}
+.section-order-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.section-order-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #d9ded3;border-radius:9px;padding:7px 12px}
+.section-order-list li>div{display:flex;gap:5px}
+.section-order-list button{min-width:34px;min-height:34px;padding:5px}
+.section-order-list small{opacity:.7;margin-inline-start:6px}
+.section-navigation-settings label{display:grid;gap:6px}
+.section-navigation-settings select,.section-navigation-settings input{width:100%;max-width:480px}
+.section-navigation-settings>button{justify-self:start}
