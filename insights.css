@@ -1,0 +1,19 @@
+.ins-panel{--ins-bg:#fff;--ins-border:#dce2ea;--ins-soft:#eef1f8;--ins-accent:#505bdc;display:grid;gap:14px;color:inherit;min-width:0}
+.admin-dark .ins-panel{--ins-bg:#22242c;--ins-border:#404450;--ins-soft:#303440;--ins-accent:#9399ff}
+.ins-panel h2,.ins-panel h3,.ins-panel h4,.ins-panel p{margin:0}
+.ins-tabs,.ins-kpis,.ins-import{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.ins-panel button,.ins-panel select,.ins-panel input{font:inherit;color:inherit;border:1px solid var(--ins-border);background:var(--ins-bg);border-radius:8px;padding:8px 11px}
+.ins-panel button{cursor:pointer}.ins-panel button[aria-pressed=true]{background:var(--ins-accent);color:white;border-color:var(--ins-accent)}
+.ins-panel button:disabled{opacity:.55;cursor:default}
+.ins-box{background:var(--ins-bg);border:1px solid var(--ins-border);border-radius:14px;padding:17px;display:grid;gap:12px;min-width:0}
+.ins-note,.ins-box small{font-size:13px;opacity:.8}.ins-kpis>div{flex:1;min-width:110px;background:var(--ins-soft);border-radius:10px;padding:14px;display:grid;gap:5px}
+.ins-kpis strong{font-size:25px}.ins-scroll{max-height:440px;overflow:auto}
+.ins-audit{border-bottom:1px solid var(--ins-border);padding:9px 0}.ins-audit summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.ins-audit summary:before{content:'▸'}.ins-audit[open] summary:before{content:'▾'}.ins-audit summary span{flex:1}.ins-audit a,.ins-box>a{color:var(--ins-accent)}.ins-audit ul,.ins-audit ol{margin:8px 0;overflow-wrap:anywhere}
+.ins-import{align-items:end;border-top:1px solid var(--ins-border);padding-top:14px}.ins-import h4{width:100%}.ins-import label,.ins-tabs label{display:grid;gap:4px;font-size:13px}.ins-import input{max-width:100%}
+.ins-heat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:520px;aspect-ratio:1}.ins-heat button{padding:0;border-radius:3px;min-width:0;min-height:0}.ins-heat button:focus-visible{outline:2px solid var(--ins-accent)}
+.insight-consent,.insight-consent-overlay section{background:#fff;color:#202738;border:1px solid #d5dae5;border-radius:14px;padding:16px;box-shadow:0 8px 32px #17203b30}
+.insight-consent{position:fixed;z-index:900;bottom:14px;inset-inline-end:14px;width:min(390px,calc(100vw - 28px));font-size:13px}
+.insight-consent p,.insight-consent-overlay p{margin:8px 0;line-height:1.6}.insight-consent div,.insight-consent-overlay section div{display:flex;gap:8px;flex-wrap:wrap}
+.insight-privacy button{cursor:pointer;font:inherit;border:1px solid #cbd2df;border-radius:8px;padding:7px 12px;background:#fff;color:#26334b}
+.insight-consent-overlay{position:fixed;inset:0;z-index:1001;background:#11182788;display:grid;place-items:center;padding:16px}.insight-consent-overlay section{width:min(430px,100%)}
+.insight-settings{margin-top:8px;font-size:12px!important}

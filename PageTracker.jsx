@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import {sendInsight,useInsightClicks} from './insightTracking.js';
 
 function deviceClass(){
  const ua=navigator.userAgent||'';
@@ -22,6 +23,7 @@ function attribution(){
  }catch{return {source:'unknown',host:''};}
 }
 export default function PageTracker({supabase}){
+ useInsightClicks(supabase,location.pathname,visitor,deviceClass);
  useEffect(()=>{
   if(!supabase||/\/admin\/?$/.test(location.pathname))return;
   const path=location.pathname;let recorded=null,disposed=false;
@@ -32,6 +34,7 @@ export default function PageTracker({supabase}){
      const a=attribution();
      const {error}=await supabase.rpc('record_visit_audience',{p_path:path,p_visitor:id,p_source:a.source,p_host:a.host,p_device:deviceClass()});
      if(error||disposed)return;recorded=id;
+     try{void sendInsight(supabase,'visit',path,id,deviceClass())?.then(()=>{},()=>{});}catch{}
     }
     if(recorded!==id)return;
     await Promise.all([
