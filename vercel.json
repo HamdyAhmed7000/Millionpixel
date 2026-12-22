@@ -87,6 +87,22 @@
     {
       "source": "/en/latest-news/:id",
       "destination": "/index.html"
+    },
+    {
+      "source": "/ar/series-stories",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ar/series-stories/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/series-stories",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/series-stories/:id",
+      "destination": "/index.html"
     }
   ]
 }
