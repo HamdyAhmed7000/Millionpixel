@@ -1,0 +1,30 @@
+.screen-order{width:100%;min-width:0;margin:18px 0 28px}
+.screen-order>h2{margin:0 0 8px;font-size:clamp(20px,2.4vw,28px)}
+.screen-order>p{line-height:1.8;margin:6px 0 14px}
+.screen-order>h3{font-size:16px;margin:22px 0 8px}
+.screen-order-tools{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:16px 0}
+.screen-order-tools label,.screen-order-row label{display:flex;flex-direction:column;gap:5px;font-size:12px;min-width:0}
+.screen-order-tools input{flex:1;min-width:150px}
+.screen-order :is(input,select,button){box-sizing:border-box;font:inherit;font-size:13px;border:1px solid #ccd5c8;border-radius:8px;padding:8px 10px;background:#fffef9;color:#283a30;min-height:36px}
+.screen-order button{cursor:pointer;font-weight:600}
+.screen-order button:disabled{opacity:.55;cursor:default}
+.screen-order-list{border:1px solid #d9ded3;border-radius:10px;overflow:hidden}
+.screen-order-list>p{padding:12px 14px;margin:0;font-size:13px}
+.screen-order .screen-order-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 125px 68px;align-items:center;gap:12px;padding:10px 14px;background:#fffef9;border-bottom:1px solid #e2e6db;min-width:0}
+.screen-order.series .screen-order-row{grid-template-columns:minmax(0,1fr) 100px 68px}
+.screen-order-row:last-child{border-bottom:0}
+.screen-order-title{min-width:0;line-height:1.55;text-align:start;word-break:normal;overflow-wrap:anywhere}
+.screen-order-title strong{display:block;font-size:15px}
+.screen-order-title small{display:block;font-size:11px;color:#637169}
+.screen-order-row :is(input,select){width:100%;min-width:0}
+.screen-order .admin-pagination{margin-top:12px}
+.admin-dark .screen-order :is(input,select,button),.admin-dark .screen-order-row{background:#23352a;color:#e4eadf;border-color:#425447}
+.admin-dark .screen-order-list{border-color:#425447}
+.admin-dark .screen-order-title small{color:#b5c4b8}
+@media(max-width:720px){
+ .screen-order .screen-order-row{grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;padding:10px}
+ .screen-order.series .screen-order-row{grid-template-columns:minmax(0,1fr) auto}
+ .screen-order-title{grid-column:1/-1}
+ .screen-order-row button{align-self:end}
+ .screen-order-tools>*{max-width:100%}
+}

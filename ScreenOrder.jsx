@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import './screenOrder.css';
 
 export default function ScreenOrder({supabase,lang}){
  const ar=lang==='ar';
@@ -24,20 +25,20 @@ export default function ScreenOrder({supabase,lang}){
  };
  const row=r=>{
   const edit=edits[r.id]||{display_order:r.display_order??'',pin_slot:r.pin_slot??''};
-  return <div className="admin-content-row" key={r.id}><div className="admin-row-copy"><strong>{r.title}</strong><small> · {r.english_title} · {r.release_year||'—'} · {r.lang}</small>{kind==='movie'&&<small> · {ar?'رقم النشر':'Publication no.'} #{r.movie_number}</small>}</div>
+  return <div className="screen-order-row" key={r.id}><div className="screen-order-title"><strong dir="auto">{r.title}</strong><small>{[r.english_title,r.release_year,r.lang].filter(Boolean).join(' · ')}{kind==='movie'&&<> · {ar?'رقم النشر':'Publication no.'} <bdi>#{r.movie_number}</bdi></>}</small></div>
    <label>{ar?'ترتيب العرض':'Display order'}<input type="number" min="0" step="1" value={edit.display_order} onChange={e=>change(r,'display_order',e.target.value)}/></label>
    {kind==='movie'&&<label>{ar?'التثبيت':'Pin slot'}<select value={edit.pin_slot} onChange={e=>change(r,'pin_slot',e.target.value)}><option value="">{ar?'بدون تثبيت':'Not pinned'}</option>{[1,2,3].map(n=><option key={n} value={n} disabled={pins.some(p=>p.pin_slot===n&&p.id!==r.id)}>{n}</option>)}</select></label>}
    <button disabled={busy||!edits[r.id]} onClick={()=>save(r)}>{ar?'حفظ':'Save'}</button></div>;
  };
  const reset=()=>{setPage(0);setEdits({});setMessage('');};
- return <section className="site-operations screen-order"><h2>{ar?'ترتيب الأفلام والمسلسلات':'Movie and series ordering'}</h2>
+ return <section className={'screen-order '+kind}><h2>{ar?'ترتيب الأفلام والمسلسلات':'Movie and series ordering'}</h2>
  <p>{ar?'رقم النشر ثابت حسب أول نشر. ترتيب العرض مستقل عن سنة الفيلم، والأرقام الأصغر تظهر أولًا. ثبّت حتى ٣ أفلام في أول الصفحة.':'Publication numbers stay fixed after first publication. Display order is independent of release year. Lower values appear first. Pin up to three movies at the top.'}</p>
- <div className="admin-tools"><select value={kind} onChange={e=>{setKind(e.target.value);reset();}}><option value="movie">{ar?'الأفلام':'Movies'}</option><option value="series">{ar?'المسلسلات':'Series'}</option></select>
+ <div className="screen-order-tools"><select aria-label={ar?'نوع المحتوى':'Content type'} value={kind} onChange={e=>{setKind(e.target.value);reset();}}><option value="movie">{ar?'الأفلام':'Movies'}</option><option value="series">{ar?'المسلسلات':'Series'}</option></select>
  {kind==='movie'&&<label>{ar?'لغة الصفحة':'Page language'}<select value={edition} onChange={e=>{setEdition(e.target.value);reset();}}><option value="ar">العربية</option><option value="en">English</option></select></label>}
  <input type="search" value={query} placeholder={ar?'ابحث بالاسم أو رقم النشر':'Search title or publication number'} onChange={e=>setQuery(e.target.value)}/>
  <label>{ar?'سبب التعديل (اختياري)':'Reason (optional)'}<input value={reason} maxLength={500} onChange={e=>setReason(e.target.value)}/></label></div>
  {message&&<p role="status">{message}</p>}
- {kind==='movie'&&<><h3>{ar?'الأفلام المثبتة في أول الصفحة':'Pinned at the top'}</h3><div className="admin-content-list">{pins.length?pins.map(row):<p>{ar?'لا توجد أفلام مثبتة حاليًا.':'No movies pinned yet.'}</p>}</div><h3>{ar?'باقي الأفلام المنشورة':'Other published movies'}</h3></>}
- <div className="admin-content-list">{rows.map(row)}</div>
+ {kind==='movie'&&<><h3>{ar?'الأفلام المثبتة في أول الصفحة':'Pinned at the top'}</h3><div className="screen-order-list">{pins.length?pins.map(row):<p>{ar?'لا توجد أفلام مثبتة حاليًا.':'No movies pinned yet.'}</p>}</div><h3>{ar?'باقي الأفلام المنشورة':'Other published movies'}</h3></>}
+ <div className="screen-order-list">{rows.length?rows.map(row):<p>{ar?'لا توجد نتائج.':'No results.'}</p>}</div>
  <div className="admin-pagination"><button disabled={!page} onClick={()=>setPage(p=>p-1)}>{ar?'السابق':'Previous'}</button><span>{page+1}</span><button disabled={!more} onClick={()=>setPage(p=>p+1)}>{ar?'التالي':'Next'}</button></div></section>;
 }
