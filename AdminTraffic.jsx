@@ -1,6 +1,67 @@
-import TrafficInsights from './TrafficInsights.jsx';
 import {useEffect,useState} from 'react';
+import {downloadCsv} from './adminExports.js';
+import './audience.css';
+
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-export default function AdminTraffic({supabase,lang}){const ar=lang==='ar',[day,setDay]=useState(today),[data,setData]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);useEffect(()=>{let alive=true;setLoading(true);setError('');supabase.rpc('admin_page_traffic',{p_day:day}).then(({data,error})=>{if(!alive)return;if(error)setError(ar?'تعذّر تحميل إحصاءات الزيارات.':'Could not load traffic statistics.');else setData(data);setLoading(false);});return()=>{alive=false;};},[day,refresh,supabase,lang]);useEffect(()=>{const t=setInterval(()=>{if(!document.hidden)setRefresh(x=>x+1);},60000);return()=>clearInterval(t);},[]);
-const n=x=>Number(x||0).toLocaleString(ar?'ar-EG':'en-US'),labels=ar?{advice:'بورصة النصائح','comedy-will':'الوصايا الكوميدية',dreams:'مقبرة الأحلام',auctions:'المزاد',frequencies:'ترددات عشوائية','movie-stories':'قصص الأفلام','latest-news':'آخر الأخبار'}:{advice:'Advice Exchange','comedy-will':'Comedy Wills',dreams:'Dream Cemetery',auctions:'Auctions',frequencies:'Random Frequencies','movie-stories':'Movie Stories','latest-news':'Latest News'},name=p=>p.path==='/'?(ar?'الرئيسية والكانفاس':'Home & canvas'):p.title||labels[p.path.split('/')[2]]||p.path,max=Math.max(1,...(data?.daily||[]).map(d=>Number(d.views)));
-return <section className="admin-traffic"><h2>{ar?'زيارات الموقع اليومية':'Daily site traffic'}</h2><div className="admin-tools"><label>{ar?'اليوم بتوقيت القاهرة':'Day in Cairo'}<input aria-label={ar?'تاريخ الزيارات':'Traffic date'} type="date" value={day} max={today()} onChange={e=>{if(e.target.value)setDay(e.target.value);}}/></label><button disabled={loading} onClick={()=>setRefresh(x=>x+1)}>↻ {ar?'تحديث':'Refresh'}</button></div><p className="community-hint">{ar?'الإحصاءات تبدأ من تفعيل التتبع؛ لا نسترجع زيارات قديمة. الزوار تقدير لمتصفحات مختلفة في اليوم، وليس عدد أشخاص مؤكّدًا. لا نجمع البريد أو عنوان IP. التحديث كل دقيقة، والفتح المتكرر لنفس الصفحة خلال ١٠ ثوانٍ لا يُعدّ مرتين. صفحة الإدارة مستثناة.':'Tracking begins at activation; historical visits cannot be recovered. Visitors estimate different browsers per day, not verified people. No emails or IP addresses are collected. Updates every minute; repeated opens of the same page within 10 seconds are ignored. Admin pages are excluded.'}</p><TrafficInsights supabase={supabase} lang={lang} day={day}/>{loading&&<p role="status">{ar?'جاري التحديث…':'Updating…'}</p>}{error&&<p role="alert">{error}</p>}{data&&<><div className="admin-metrics">{[[ar?'مشاهدات الصفحات':'Page views',data.views],[ar?'زوار اليوم التقريبيون':'Estimated daily visitors',data.visitors],[ar?'صفحات تمت زيارتها':'Pages visited',data.pages]].map(([label,value])=><article key={label}><span>{label}</span><strong>{n(value)}</strong></article>)}</div><h3>{ar?'المشاهدات خلال ٧ أيام':'Page views over 7 days'}</h3><div className="traffic-chart">{data.daily.map(d=><div key={d.day}><strong>{n(d.views)}</strong><div className="traffic-bar-track"><div className="traffic-bar" style={{height:(Number(d.views)/max*100)+'%'}}/></div><span>{new Date(d.day+'T12:00:00').toLocaleDateString(ar?'ar-EG':'en-GB',{month:'short',day:'numeric'})}</span><small>{n(d.visitors)} {ar?'زائر':'visitors'}</small></div>)}</div><h3>{ar?'تفاصيل الصفحات في اليوم المختار':'Pages on the selected day'}</h3><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{ar?'الصفحة':'Page'}</th><th>{ar?'المشاهدات':'Views'}</th><th>{ar?'الزوار التقريبيون':'Estimated visitors'}</th></tr></thead><tbody>{data.by_page.map(p=><tr key={p.path}><td><a href={p.path} target="_blank" rel="noopener noreferrer">{name(p)}</a><small dir="ltr">{p.path}</small></td><td>{n(p.views)}</td><td>{n(p.visitors)}</td></tr>)}</tbody></table>{!data.by_page.length&&<p className="admin-empty">{ar?'لا توجد زيارات مسجلة لهذا اليوم بعد.':'No visits recorded for this day yet.'}</p>}</div><p className="community-hint">{ar?'زائر واحد قد يفتح عدة صفحات؛ لا تجمع زوار الصفحات لحساب إجمالي الزوار.':'One visitor may open several pages; per-page visitors should not be added to calculate the daily total.'}</p></>}</section>;}
+const number=(v,ar)=>Number(v||0).toLocaleString(ar?'ar-EG':'en-US');
+const dateLabel=(d,ar)=>new Date(d+'T12:00:00Z').toLocaleDateString(ar?'ar-EG':'en-GB',{timeZone:'Africa/Cairo',month:'short',day:'numeric'});
+function Trend({title,rows,field,ar}){
+ const [point,setPoint]=useState(null),max=Math.max(1,...rows.map(r=>Number(r[field]))),w=480,h=130,pad=8;
+ const coords=rows.map((r,i)=>[pad+i*(w-pad*2)/Math.max(1,rows.length-1),h-pad-Number(r[field])*(h-pad*2)/max]);
+ const active=point===null?rows.length-1:Math.min(point,rows.length-1),r=rows[active];
+ return <article className="aud-card aud-trend"><h3>{title}</h3><strong className="aud-total">{number(rows.reduce((s,x)=>s+Number(x[field]),0),ar)}</strong>
+  <div className="aud-chart" onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();setPoint(Math.max(0,Math.min(rows.length-1,Math.round((e.clientX-b.left)/b.width*(rows.length-1)))));}} onPointerLeave={()=>setPoint(null)}>
+   <svg viewBox={'0 0 '+w+' '+h} preserveAspectRatio="none" role="img" aria-label={title}>
+    {[0,1,2,3].map(i=><line key={i} x1="0" x2={w} y1={pad+i*(h-pad*2)/3} y2={pad+i*(h-pad*2)/3} className="aud-gridline"/>)}
+    <polyline points={coords.map(c=>c.join(',')).join(' ')} fill="none" className="aud-line" vectorEffect="non-scaling-stroke"/>
+    {coords[active]&&<circle cx={coords[active][0]} cy={coords[active][1]} r="3.5" className="aud-dot"/>}
+   </svg>
+  </div>
+  <div className="aud-chart-caption"><span>{rows[0]&&dateLabel(rows[0].day,ar)}</span><span>{r&&dateLabel(r.day,ar)} · {number(r?.[field],ar)}</span><span>{rows.at(-1)&&dateLabel(rows.at(-1).day,ar)}</span></div>
+ </article>;
+}
+function Breakdown({title,subtitle,rows,field,label,ar}){
+ const total=rows.reduce((s,r)=>s+Number(r[field]),0);
+ return <article className="aud-card"><h3>{title}</h3><p className="aud-sub">{subtitle}</p>
+  {rows.length&&total>0?rows.map((r,i)=>{const pct=Number(r[field])*100/total;return <div className="aud-break-row" key={i}><div><span>{label(r)}</span><strong>{pct.toLocaleString(ar?'ar-EG':'en-US',{maximumFractionDigits:1})}%</strong></div><div className="aud-track"><span style={{width:pct+'%'}}/></div></div>;}):<p className="aud-empty">{ar?'لا توجد بيانات للفترة.':'No data for this period.'}</p>}
+ </article>;
+}
+export default function AdminTraffic({supabase,lang}){
+ const ar=lang==='ar',[day,setDay]=useState(today),[days,setDays]=useState(28),[data,setData]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
+ useEffect(()=>{let live=true;setLoading(true);setError('');setData(null);
+  supabase.rpc('admin_audience',{p_day:day,p_days:days}).then(({data,error})=>{if(!live)return;if(error)setError(ar?'تعذّر تحميل إحصاءات الجمهور.':'Could not load audience analytics.');else setData(data);setLoading(false);}).catch(()=>{if(live){setError(ar?'تعذّر الاتصال.':'Connection failed.');setLoading(false);}});return()=>{live=false;};
+ },[supabase,day,days,refresh,ar]);
+ useEffect(()=>{const t=setInterval(()=>{if(!document.hidden)setRefresh(x=>x+1);},60000);return()=>clearInterval(t);},[]);
+ const labels=ar?{desktop:'كمبيوتر',mobile:'هاتف',tablet:'جهاز لوحي',unknown:'غير معروف',member:'مسجّل الدخول',guest:'زائر',ar:'العربية',en:'الإنجليزية',search:'محركات البحث',social:'التواصل الاجتماعي',direct:'مباشر / بلا إحالة',referral:'مواقع أخرى',first_seen:'ظهر أول مرة خلال الفترة',returning:'ظهر قبل الفترة'}:
+ {desktop:'Desktop',mobile:'Mobile',tablet:'Tablet',unknown:'Unknown',member:'Signed in',guest:'Guest',ar:'Arabic',en:'English',search:'Search engines',social:'Social media',direct:'Direct / no referrer',referral:'Other websites',first_seen:'First seen in period',returning:'Seen before period'};
+ const exportData=()=>{if(!data)return;downloadCsv('celltalk-audience-'+data.from+'-'+data.to+'.csv',[
+  ['Day','Views','Estimated browser visitors','Registrations'],...data.daily.map(r=>[r.day,r.views,r.visitors,r.registrations]),[],
+  ['Device','Browser-days'],...data.devices.map(r=>[r.device,r.visitors]),[],['Source','Views'],...data.sources.map(r=>[r.source,r.views]),[],
+  ['Page','Views','Browser-days'],...data.pages.map(r=>[r.path,r.views,r.browser_days]),[],['Hour (Cairo)','Views'],...data.hours.map(r=>[r.hour,r.views])
+ ]);};
+ const sum=k=>data?.daily.reduce((s,r)=>s+Number(r[k]),0)||0,maxHour=Math.max(1,...(data?.hours||[]).map(r=>Number(r.views)));
+ return <section className="audience-panel"><header className="aud-header"><div><h2>{ar?'تحليلات الجمهور والزيارات':'Audience & traffic analytics'}</h2><p>{ar?'نظرة على المشاهدات وسلوك الجمهور داخل CellTalk.':'Explore views and audience activity across CellTalk.'}</p></div>
+  <div className="aud-controls"><label>{ar?'تاريخ النهاية':'End date'}<input type="date" value={day} max={today()} onChange={e=>{if(e.target.value)setDay(e.target.value);}}/></label>
+  <div className="aud-period" aria-label={ar?'الفترة':'Period'}>{[7,28,90].map(d=><button key={d} aria-pressed={days===d} onClick={()=>setDays(d)}>{number(d,ar)} {ar?'يوم':'days'}</button>)}</div>
+  <button disabled={loading} onClick={()=>setRefresh(x=>x+1)}>↻ {ar?'تحديث':'Refresh'}</button><button disabled={!data} onClick={exportData}>{ar?'تصدير CSV':'Export CSV'}</button></div></header>
+  {loading&&<p role="status">{ar?'جاري التحميل…':'Loading…'}</p>}{error&&<p role="alert">{error}</p>}
+  {data&&<><div className="aud-kpis">{[[ar?'نشط خلال آخر ٥ دقائق':'Active in last 5 minutes',data.online],[ar?'التسجيلات الجديدة':'New accounts',sum('registrations')],[ar?'أيام المتصفحات المقدّرة':'Estimated browser-days',sum('visitors')],[ar?'المشاهدات':'Page views',sum('views')]].map(([l,v])=><article className="aud-card" key={l}><span>{l}</span><strong>{number(v,ar)}</strong></article>)}</div>
+   <div className="aud-trends"><Trend title={ar?'مشاهدات الصفحات يوميًا':'Daily page views'} rows={data.daily} field="views" ar={ar}/><Trend title={ar?'الزوار التقريبيون يوميًا':'Estimated daily visitors'} rows={data.daily} field="visitors" ar={ar}/></div>
+   <h3 className="aud-section-title">{ar?'سلوك الجمهور':'Audience breakdowns'}</h3>
+   <div className="aud-grid">
+    <Breakdown title={ar?'نوع الجهاز':'Device type'} subtitle={ar?'أيام المتصفحات':'Browser-days'} rows={data.devices} field="visitors" label={r=>labels[r.device]||r.device} ar={ar}/>
+    <Breakdown title={ar?'حالة تسجيل الدخول':'Sign-in status'} subtitle={ar?'أيام المتصفحات':'Browser-days'} rows={data.members} field="visitors" label={r=>labels[r.member_state]||r.member_state} ar={ar}/>
+    <Breakdown title={ar?'لغة الصفحة':'Page language'} subtitle={ar?'المشاهدات':'Page views'} rows={data.languages} field="views" label={r=>labels[r.lang]||r.lang} ar={ar}/>
+    <Breakdown title={ar?'مصادر الزيارات':'Traffic sources'} subtitle={ar?'المشاهدات':'Page views'} rows={data.sources} field="views" label={r=>labels[r.source]||r.source} ar={ar}/>
+    <Breakdown title={ar?'عودة الأعضاء المسجلين':'Returning signed-in members'} subtitle={ar?'من بداية تفعيل التتبع الجديد':'Since new tracking began'} rows={data.cohorts} field="members" label={r=>labels[r.cohort]||r.cohort} ar={ar}/>
+    <article className="aud-card"><h3>{ar?'ساعات النشاط':'Activity by hour'}</h3><p className="aud-sub">{ar?'مشاهدات بتوقيت القاهرة':'Views in Cairo time'}</p>
+     {data.hours.length?<div className="aud-hours">{Array.from({length:24},(_,h)=>{const v=Number(data.hours.find(x=>Number(x.hour)===h)?.views||0);return <div key={h} title={h+':00 · '+number(v,ar)}><span style={{height:Math.max(2,v/maxHour*100)+'%'}}/></div>;})}</div>:<p className="aud-empty">{ar?'لا توجد بيانات ساعات بعد.':'No hourly data yet.'}</p>}
+     {!!data.hours.length&&<div className="aud-chart-caption"><span>00:00</span><span>12:00</span><span>23:00</span></div>}</article>
+   </div>
+   <h3 className="aud-section-title">{ar?'الصفحات الأكثر زيارة':'Top pages'}</h3>
+   <div className="aud-table"><table><thead><tr><th>{ar?'الصفحة':'Page'}</th><th>{ar?'المشاهدات':'Views'}</th><th>{ar?'أيام المتصفحات':'Browser-days'}</th></tr></thead>
+    <tbody>{data.pages.map(p=><tr key={p.path}><td><a href={p.path} target="_blank" rel="noopener noreferrer"><bdi>{p.path}</bdi></a></td><td>{number(p.views,ar)}</td><td>{number(p.browser_days,ar)}</td></tr>)}</tbody></table>{!data.pages.length&&<p>{ar?'لا توجد زيارات.':'No visits.'}</p>}</div>
+   <p className="community-hint">{ar?'الزوار تقدير للمتصفحات يوميًا وقد يتكرر المتصفح بين الأيام. تفاصيل الجهاز وحالة الدخول والساعات والعودة تبدأ بعد تفعيل التتبع الجديد؛ البيانات الأقدم قد تظهر غير معروفة. العودة تخص الحسابات المسجلة فقط. لا نخزن عنوان IP أو نص المتصفح في هذه الإحصاءات.':'Visitors estimate browsers per day and may repeat across days. Device, sign-in, hourly and return metrics begin with the new tracker; older visits may be unknown. Return cohorts cover signed-in accounts only. These reports store no IP address or raw user agent.'}</p>
+  </>}
+ </section>;
+}
