@@ -103,6 +103,14 @@
     {
       "source": "/en/series-stories/:id",
       "destination": "/index.html"
+    },
+    {
+      "source": "/ar/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/en/login",
+      "destination": "/index.html"
     }
   ]
 }
