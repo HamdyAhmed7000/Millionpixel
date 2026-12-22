@@ -17,10 +17,13 @@ export function validateNews(form, status = form.status) {
   let invalid = false;
   for (const line of form.sourceText.split('\n').filter(x => x.trim())) {
     const separator = line.indexOf('|');
-    const name = line.slice(0, separator).trim(), url = line.slice(separator + 1).trim();
-    if (separator < 1 || !name || name.length > 120 || !validHttps(url)) invalid = true;
+    const url = separator < 0 ? line.trim() : line.slice(separator + 1).trim();
+    const name = separator < 0 && validHttps(url)
+      ? new URL(url).hostname.replace(/^www\./, '')
+      : line.slice(0, separator).trim();
+    if (separator === 0 || !name || name.length > 120 || !validHttps(url)) invalid = true;
     else sources.push({name, url});
   }
-  if (invalid || sources.length > 15 || (status === 'published' && !sources.length)) errors.sources = ['أضف مصدرًا صالحًا واحدًا على الأقل للنشر، كل سطر بصيغة اسم المصدر | رابط HTTPS، بحد أقصى ١٥ مصدرًا.', 'For publication add at least one valid source as Name | HTTPS URL, one per line, up to 15.'];
+  if (invalid || sources.length > 15 || (status === 'published' && !sources.length)) errors.sources = ['أضف رابط HTTPS واحدًا على الأقل، كل رابط في سطر. يمكنك أيضًا كتابة اسم المصدر | الرابط. الحد ١٥ مصدرًا.', 'Add at least one HTTPS URL, one per line. You may also use Name | URL. Maximum 15 sources.'];
   return {errors, sources};
 }
